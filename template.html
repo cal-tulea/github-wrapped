@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>GitHub wrapped</title>
+<meta name="description" content="A year-in-review story of one developer's GitHub activity, in the tap-through format of a music app's yearly wrapped. Tall full-screen cards play in turn with rippling contribution squares in green, blue, purple and pink, and end on a summary card to screenshot.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONTS*/
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:#000;color:#fff;color-scheme:dark;font:400 16px/1.35 "Mona Sans",system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;-webkit-user-select:none;user-select:none}
+#stage{position:relative;width:min(100vw,calc(100dvh*9/16));height:100dvh;overflow:hidden;container-type:size;background:#101411}
+@media(max-width:560px){#stage{width:100vw}}
+@media(min-width:561px){#stage{height:min(100dvh - 32px,900px);width:min(100vw - 140px,calc(min(100dvh - 32px,900px)*9/16));border-radius:20px}}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+section{position:absolute;inset:0;padding:15cqw 7cqw 9cqw;display:none;flex-direction:column;color:var(--ink,#fff)}
+section.on{display:flex}
+h1,h2,.n{font-weight:900;font-stretch:75%;line-height:.86;letter-spacing:-.01em}
+.logo{font-style:italic;font-size:41cqw;line-height:.76;text-transform:uppercase;white-space:nowrap}
+.logo span{display:block;font-size:24cqw;line-height:.85}
+.say{font-size:8.4cqw;font-weight:700;line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+.n{font-size:62cqw;white-space:nowrap;width:max-content}
+h2{font-size:21cqw;text-wrap:balance;overflow-wrap:anywhere}
+.sub{font-size:max(15px,4.6cqw);font-weight:500;line-height:1.3;max-width:26em;text-wrap:pretty}
+.tiny{font-size:max(13px,3.3cqw)}
+.push{margin-top:auto}.gap{margin-top:4cqw}
+.year{display:grid;grid-template-columns:repeat(3,1fr);gap:4cqw 5cqw;margin-top:7cqw}
+.year b{display:block;font-size:max(13px,3.5cqw);font-weight:600;margin-bottom:1.3cqw}
+.year div div{display:grid;grid-template-columns:repeat(7,1fr);gap:.6cqw}
+.year i{aspect-ratio:1;border-radius:22%;background:#232925}
+.year .l1{background:#08872b}.year .l2{background:#0fbf3e}.year .l3{background:#5fed83}.year .l4{background:#bfffd1}
+ol{list-style:none;padding:0;margin-top:7cqw;display:grid;gap:3.4cqw}
+ol li{display:grid;grid-template-columns:7cqw 17cqw minmax(0,1fr);gap:3.6cqw;align-items:center}
+ol li>b{font-size:9cqw;font-weight:900;font-stretch:75%;text-align:right}
+ol strong{display:block;font-size:5.4cqw;line-height:1.1;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.art{display:block;width:100%;aspect-ratio:1;border-radius:6%}
+.card{width:70cqw;margin:auto;background:#f2f5f3;color:#101411;padding:4cqw 4cqw 5cqw;border-radius:4cqw;transform:rotate(-5deg);box-shadow:3cqw 4cqw 0 #101411}
+.card h3{font-size:12cqw;font-weight:900;font-stretch:75%;line-height:.9;margin:4cqw 0 3cqw;overflow-wrap:anywhere}
+.card .long{font-size:8cqw;line-height:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;justify-content:space-between;gap:3cqw}
+.row b{display:block;font-size:7cqw;font-weight:900;font-stretch:75%;line-height:1}
+.share{background:#101411;color:#fff;border-radius:4cqw;padding:5cqw;margin-block:auto;width:100%}
+.share .top{display:grid;grid-template-columns:40cqw minmax(0,1fr);gap:4cqw;align-items:end}
+.share .logo{font-size:15.5cqw}.share .logo span{font-size:9cqw}
+.cols{display:grid;grid-template-columns:3fr 2fr;gap:4cqw;margin-top:5cqw}
+.cols p{color:#b6bfb8;font-size:max(13px,3.4cqw);margin-bottom:1cqw}
+.cols div>span{display:block;font-size:max(14px,4.1cqw);font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cols em{font-style:normal;font-size:8.4cqw;font-weight:900;font-stretch:75%;line-height:1;display:block;color:var(--hot)}
+.note{background:#f2f5f3;color:#101411;border-radius:4cqw;padding:5cqw;margin-top:7cqw}
+.note b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:6.6cqw;line-height:1.12;font-weight:800;overflow-wrap:anywhere;margin-bottom:3cqw}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:1.6cqw;height:58cqw;margin-top:auto;align-items:end}
+.week div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-weight:700;font-size:max(13px,3.6cqw)}
+.week i{display:block;margin-bottom:2cqw;min-height:3px;border-radius:1.4cqw;transform-origin:bottom;background:repeating-linear-gradient(to top,var(--f) 0 8cqw,#101411 8cqw 8.7cqw)}
+.clock{width:78cqw;margin:auto auto 0;overflow:visible}
+.quiz{display:grid;gap:3.4cqw;margin-top:8cqw;position:relative;z-index:5}
+.quiz button{display:grid;grid-template-columns:15cqw minmax(0,1fr);gap:4cqw;align-items:center;text-align:left;background:#f2f5f3;color:#101411;border-radius:4cqw;padding:2.6cqw;font-size:5.4cqw;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.quiz button:hover{background:#bfffd1}.quiz .yes{background:#5fed83!important}.quiz .no{opacity:.45}
+.quiz+p{min-height:2.4em}
+.lang{display:grid;gap:4cqw;margin-top:8cqw}.lang i{display:block;height:9cqw;border-radius:1.4cqw;margin-top:1.4cqw;transform-origin:left;min-width:2cqw}
+.lang div{font-size:6cqw;font-weight:800;line-height:1.1}
+#bars{position:absolute;z-index:3;top:3cqw;left:4cqw;right:4cqw;display:flex;gap:1cqw}
+#bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--chrome,#fff) 35%,transparent);overflow:hidden}
+#bars i::after{content:"";display:block;height:100%;background:var(--chrome,#fff);transform:scaleX(var(--p,0));transform-origin:left}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #3094ff;outline-offset:-4px}
+.zone{position:absolute;z-index:2;top:0;bottom:0;width:32%;left:0}.zone.r{width:68%;left:32%}
+#hold{position:absolute;z-index:4;top:5cqw;right:2cqw;width:44px;height:44px;color:var(--chrome,#fff)}
+#hold svg{width:20px;height:20px;fill:currentColor;display:block;margin:auto}
+.arrow{position:fixed;top:calc(50% - 26px);width:52px;height:52px;border-radius:50%;background:#232925;color:#fff;font-size:22px;display:none}
+.arrow:hover{background:#08872b}.arrow:disabled{opacity:.3}
+#pv{left:max(10px,calc(50% - min(50vw - 70px,min(100dvh - 32px,900px)*9/32) - 76px))}#nx{right:max(10px,calc(50% - min(50vw - 70px,min(100dvh - 32px,900px)*9/32) - 76px))}
+@media(min-width:561px){.arrow{display:block}}
+@media(prefers-reduced-motion:no-preference){
+.on .a{animation:up .7s cubic-bezier(.2,.9,.2,1) both}.on .b{animation:slam .75s cubic-bezier(.2,1.1,.3,1) 1.1s both}.on .c{animation:up .7s cubic-bezier(.2,.9,.2,1) 1.8s both}
+.on .card{animation:deal .9s cubic-bezier(.2,1.1,.3,1) .9s both}.on ol li{animation:up .6s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(2.6s - var(--i)*.4s)}
+.on .week i{animation:growy .8s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(.8s + var(--i)*.08s)}.on .lang i{animation:growx .8s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(.6s + var(--i)*.2s)}
+@keyframes growy{from{transform:scaleY(0)}}@keyframes growx{from{transform:scaleX(0)}}
+.on .year .l1,.on .year .l2,.on .year .l3,.on .year .l4{animation:pop .5s 1.1s both}
+@keyframes up{from{opacity:0;transform:translateY(8cqw)}}
+@keyframes slam{from{opacity:0;transform:scale(1.5)}}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.5)}}
+@keyframes deal{from{opacity:0;transform:translateY(90cqh) rotate(25deg)}}}
+</style></head><body>
+<button class="arrow" id="pv" aria-label="Previous story">←</button>
+<main id="stage" aria-label="Your year on GitHub, a story in short screens"><canvas id="gl" aria-hidden="true"></canvas><div id="story"></div>
+<div id="bars" aria-hidden="true"></div><button class="zone" id="zl" tabindex="-1" aria-label="Back"></button><button class="zone r" id="zr" tabindex="-1" aria-label="Next"></button>
+<button id="hold" aria-label="Pause"></button></main>
+<button class="arrow" id="nx" aria-label="Next story">→</button>
+<script>
+{
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),num=n=>n.toLocaleString('en'),s=(n,w)=>`${num(n)} ${w}${n==1?'':'s'}`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const G=['#0a241b','#08872b','#0fbf3e','#5fed83','#bfffd1'],B=['#002f7a','#0527fc','#1a61fe','#5fb9ff','#8dd6ff'],P=['#101411','#583af7','#8534f3','#b870ff','#dbbffd'],K=['#101411','#8534f3','#f73678','#ff80d2','#ffe2f3'],O=['#101411','#b85b06','#fa4549','#ffaba8','#bfffd1'];
+/* Cover art: a mirrored 5x5 pattern grown from the project's name, like a default GitHub avatar. */
+const art=name=>{let h=2166136261;for(const c of name)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;
+ const next=()=>(h=Math.imul(h^h>>>15,2246822519)+0x9e3779b9>>>0,(h>>>9)%1000/1000);next();
+ const [bg,fg]=[['#0a241b','#5fed83'],['#8dd6ff','#0527fc'],['#dbbffd','#8534f3'],['#ffe2f3','#f73678'],['#bfffd1','#08872b'],['#583af7','#ff80d2'],['#ffaba8','#b85b06']][Math.floor(next()*7)];
+ let r='';for(let x=0;x<3;x++)for(let y=0;y<5;y++)if(next()>.45||(x==2&&y==2))for(const X of x==2?[2]:[x,4-x])r+=`<rect x="${X+1}" y="${y+1}" width="1.02" height="1.02"/>`;
+ return `<svg class="art" viewBox="0 0 7 7" aria-hidden="true"><path fill="${bg}" d="M0 0h7v7H0z"/><g fill="${fg}">${r}</g></svg>`};
+const top5=D.projects.slice(0,5),T=D.top;
+const tops=Math.max(...Object.values(D.cal));
+const level=n=>!n?'':'l'+Math.min(4,Math.ceil(n/tops*4));
+const months=[...Array(12)].map((_,m)=>{const pad=(new Date(D.year,m,1).getDay()+6)%7,len=new Date(D.year,m+1,0).getDate();
+ return `<div><b>${new Date(D.year,m,1).toLocaleString('en',{month:'short'})}</b><div>${'<span></span>'.repeat(pad)}${[...Array(len)].map((_,d)=>`<i class="${level(D.cal[`${m+1}-${d+1}`])}"></i>`).join('')}</div></div>`}).join('');
+const logo=`<h1 class="logo">${D.year}<span>Wrapped</span></h1>`;
+const pace=D.days<=12?`You only needed ${s(D.days,'day')}.`:D.streak>=7?`You showed up on ${num(D.days)} days.`:`You shipped on ${num(D.days)} days.`;
+const DAY=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],topOf=a=>a.indexOf(Math.max(...a));
+const hr=topOf(D.hours),wd=topOf(D.weekdays),h12=h=>`${h%12||12} ${h<12?'am':'pm'}`;
+const mood=hr<5?'The night shift suits you.':hr<9?'Before most people have had coffee.':hr<12?'Morning person, confirmed.':hr<17?'The afternoon is all yours.':hr<22?'Evenings are for building.':'Late, and still going.';
+/* A 24 hour clock: each spoke is an hour, as long as its share of commits. */
+const clock=`<svg class="clock c" viewBox="-100 -100 200 200" role="img" aria-label="Clock of commits by hour, busiest at ${h12(hr)}">${D.hours.map((n,h)=>{const k=n?Math.max(1,Math.round(n/D.hours[hr]*6)):0;return `<g transform="rotate(${h*15})">${[...Array(6)].map((_,j)=>`<rect x="-4" y="${-41-j*9.5}" width="8" height="8" rx="1.8" fill="${j<k?(h==hr?'#bfffd1':'#5fb9ff'):'#0040a7'}"/>`).join('')}</g>`}).join('')}${[[0,-22,'12 am'],[21,4,'6 am'],[0,27,'12 pm'],[-21,4,'6 pm']].map(([x,y,t])=>`<text x="${x}" y="${y}" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">${t}</text>`).join('')}</svg>`;
+/* The quiz mixes up the top three in an order that is the same each time. */
+const trio=D.projects.slice(0,3).sort((a,b)=>a.name.length-b.name.length||(a.name<b.name?-1:1));
+const pages=Math.round(D.lines/50),maxG=D.langs.length?Math.max(1,D.langs[0][1]):1,big='style="font-size:44cqw;white-space:nowrap;width:max-content"';
+const note=(x,t)=>`<div class="note b"><b>${esc(x.msg)}</b><p class="sub">${t}</p></div>`;
+/* mask: where the ripples show, as [from, to] up the screen. */
+const S=[
+ {c:G,cover:1,m:[.47,.84],at:[.7,.5],ink:'#fff',h:`<p class="say a">${esc(D.name)}, it’s time.</p><div class="push b">${logo}</div><p class="sub c gap">Your year on GitHub, @${esc(D.login)}</p>`},
+ {c:['#5fed83','#5fed83','#0fbf3e','#8cf2a6','#bfffd1'],m:[0,.42],at:[.5,-.1],ink:'#101411',h:`<p class="say a">You had things to build this year.</p><p class="n b gap fit">${num(D.commits)}</p><p class="say c gap">${D.commits==1?'commit':'commits'}, across ${s(D.projectCount,'project')}.</p>`},
+ {c:B,m:[0,.45],at:[.8,0],ink:'#fff',h:`<p class="say a">Every year starts somewhere. Yours started with this.</p>${note(D.first,`${esc(D.first.repo)}, ${D.first.day}`)}`},
+ {c:G,m:[2,3],at:[.5,.5],ink:'#fff',h:`<p class="say a">${pace}</p><div class="year a">${months}</div><p class="sub c push">${D.streak>1?`Longest run: ${D.streak} days in a row.`:'Never two days running.'}</p>`},
+ D.gap&&D.gap.days>=14&&{c:P,m:[0,.45],at:[.2,0],ink:'#fff',h:`<p class="say a">Then you left your keyboard on read.</p><h2 class="b gap fit" ${big}>${D.gap.days} days</h2><p class="say c gap">You came back on ${D.gap.end} with ${s(D.gap.back,'commit')}.</p>`},
+ {c:K,m:[0,.5],at:[.9,0],ink:'#fff',h:`<p class="say a">But one day went harder than all the others.</p><h2 class="b gap fit" style="font-size:52cqw;white-space:nowrap;width:max-content">${D.bigNum} ${esc(D.bigMonth.slice(0,3))}</h2><p class="say c gap">${s(D.bigCount,'commit')} in a single day.</p>`},
+ {c:['#bfffd1','#8cf2a6','#5fed83','#0fbf3e','#08872b'],m:[2,3],at:[.5,.5],ink:'#101411',h:`<p class="say a">There’s always one day of the week.</p><h2 class="b gap fit" style="font-size:36cqw;white-space:nowrap;width:max-content">${DAY[wd]}</h2><p class="sub c gap">${Math.round(D.weekdays[wd]/D.commits*100)}% of your commits landed on one.</p><div class="week">${D.weekdays.map((n,i)=>`<div><i style="--i:${i};--f:${i==wd?'#f73678':'#08872b'};height:${n/D.weekdays[wd]*82}%"></i>${DAY[i].slice(0,3)}</div>`).join('')}</div>`},
+ {c:B,m:[2,3],at:[.5,.5],ink:'#fff',h:`<p class="say a">What time do you do your best work?</p><h2 class="b gap fit" style="font-size:40cqw;white-space:nowrap;width:max-content">${h12(hr)}</h2><p class="sub c gap">${mood}</p>${clock}`},
+ D.projects.length>2&&{c:K,m:[0,.3],at:[.5,-.05],ink:'#fff',quiz:1,h:`<p class="say a">Pop quiz. Which project got the most commits?</p><div class="quiz a">${trio.map(p=>`<button data-n="${esc(p.name)}">${art(p.name)}<span>${esc(p.name)}</span></button>`).join('')}</div><p class="say gap" id="ans" aria-live="polite"></p>`},
+ {c:B,m:[0,.24],at:[.5,-.05],ink:'#fff',h:`<p class="say a">${top5.length>1?'Your top projects':'Your top project'}</p><ol>${top5.map((p,i)=>`<li style="--i:${i}"><b>${i+1}</b>${art(p.name)}<div><strong>${esc(p.name)}</strong><span class="sub">${s(p.commits,'commit')}</span></div></li>`).join('')}</ol>${D.projectCount>5?`<p class="sub c gap">And ${num(D.projectCount-5)} more on the B-side.</p>`:''}`},
+ {c:['#583af7','#583af7','#8534f3','#b870ff','#ff80d2'],m:[0,.8],at:[.5,.4],ink:'#fff',h:`<p class="say a">You had one on repeat.</p><div class="card">${art(T.name)}<h3${T.name.length>18?' class="long"':''}>${esc(T.name)}</h3><div class="row"><div><b>${num(T.commits)}</b><span class="tiny">${T.commits==1?'commit':'commits'}</span></div><div><b>${num(T.lines)}</b><span class="tiny">lines added</span></div><div><b>${Math.round(T.commits/D.commits*100)}%</b><span class="tiny">of your year</span></div></div></div>`},
+ {c:['#5fed83','#5fed83','#0fbf3e','#8cf2a6','#bfffd1'],m:[0,.4],at:[.9,0],ink:'#101411',h:`<p class="say a">You added a few lines this year.</p><h2 class="b gap fit" ${big}>${num(D.lines)}</h2>${pages>1?`<p class="say c gap">Print them all and you’d need ${num(pages)} pages.</p>`:''}`},
+ D.commits>1&&{c:O,m:[0,.4],at:[.9,.0],ink:'#fff',h:`<p class="say a">One commit did the heavy lifting.</p>${note(D.heavy,`${esc(D.heavy.repo)}, ${D.heavy.day}`)}<h2 class="c gap fit" style="font-size:26cqw;white-space:nowrap;width:max-content">+${num(D.heavy.lines)}</h2><p class="sub c">${D.heavy.lines==1?'line':'lines'} in one go</p>`},
+ D.langs.length&&{c:B,m:[0,.45],at:[.1,.0],ink:'#fff',h:`<p class="say a">You could have written it in anything. You chose</p><h2 class="b gap fit" ${big}>${esc(D.langs[0][0])}</h2>`},
+ D.langs.length>1&&{c:G,m:[0,.25],at:[.5,-.05],ink:'#fff',h:`<p class="say a">But you’re not a one-language person.</p><div class="lang">${D.langs.map(([l,n],i)=>`<div class="a">${i+1} ${esc(l)}<i style="--i:${i};width:${n/maxG*100}%;background:${['#5fed83','#5fb9ff','#b870ff','#ff80d2','#ffaba8'][i]}"></i></div>`).join('')}</div>`},
+ {c:P,m:[0,.55],at:[.5,.12],ink:'#fff',h:`<p class="say a">Every developer has a shipping style. Yours?</p><h2 class="b gap">${esc(D.style).replace("-","‑")}</h2><p class="sub c gap" style="font-size:5.4cqw">${esc(D.why)}</p>`},
+ {c:['#0fbf3e','#08872b','#5fed83','#8cf2a6','#bfffd1'],m:[0,1],at:[.5,.5],ink:'#fff',chrome:'#101411',last:1,h:`<div class="share a"><div class="top">${art(T.name)}${logo}</div><div class="cols"><div><p>Top projects</p>${top5.map((p,i)=>`<span>${i+1} ${esc(p.name)}</span>`).join('')}</div><div><p>Top languages</p>${D.langs.slice(0,5).map(([l],i)=>`<span>${i+1} ${esc(l)}</span>`).join('')}</div><div><p>Shipping style</p><em style="font-size:7cqw">${esc(D.style)}</em></div><div><p>Commits</p><em>${num(D.commits)}</em></div></div><p class="tiny" style="margin-top:4cqw;color:#b6bfb8">@${esc(D.login)}</p></div>`}
+].filter(Boolean);
+$('story').innerHTML=S.map(x=>`<section style="--ink:${x.ink};--hot:#5fed83">${x.h}</section>`).join('');
+$('bars').innerHTML='<i></i>'.repeat(S.length);
+document.title=`GitHub wrapped ${D.year}`;
+const secs=[...$('story').children],bars=[...$('bars').children],stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* Ripples stop short of the text, however long it is. */
+const flow=()=>{const x=S[at],H=stage.clientHeight,box=stage.getBoundingClientRect().top,kids=[...secs[at].children],off=e=>{const a=e.style.animation;e.style.animation='none';const r=e.getBoundingClientRect();e.style.animation=a;return r};
+ x.now=x.m;if(x.cover)x.now=[1-(off(kids[1]).top-box)/H+.04,1-(off(kids[0]).bottom-box)/H-.05];else if(x.m[0]==0&&x.m[1]<.6)x.now=[0,Math.min(x.m[1],1-(off(kids.at(-1)).bottom-box)/H-.05)]};
+const fit=()=>{for(const e of secs[at].querySelectorAll('.fit')){e.style.zoom=1;const w=e.parentNode.clientWidth-2*parseFloat(getComputedStyle(e.parentNode).paddingLeft);if(e.offsetWidth>w)e.style.zoom=w/e.offsetWidth}flow()};
+const STEP=7000;let at=0,spent=0,answered=0,paused=calm.matches,held=false,then=0;
+const icon=()=>{const done=S[at].last&&spent>=STEP;$('hold').innerHTML=done?'<svg viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 0 7 7h-2.5A4.500 4.500 0 1 1 10 5.500V8l5-3.800L10 .5z"/></svg>':paused?'<svg viewBox="0 0 20 20"><path d="M5 2l13 8-13 8z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>';$('hold').ariaLabel=done?'Play again':paused?'Play':'Pause'};
+const show=i=>{at=Math.max(0,Math.min(S.length-1,i));spent=0;if(S[at].quiz){answered=0;$('ans').textContent='';document.querySelectorAll('.quiz button').forEach(x=>x.className='')}secs.forEach((e,j)=>e.classList.toggle('on',j==at));bars.forEach((b,j)=>b.style.setProperty('--p',j<at?1:0));
+ stage.style.setProperty('--chrome',S[at].chrome||S[at].ink);$('pv').disabled=!at;$('nx').disabled=at==S.length-1;fit();icon()};
+document.querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>{const right=D.projects[0].name,ok=b.dataset.n==right;
+ document.querySelectorAll('.quiz button').forEach(x=>x.className=x.dataset.n==right?'yes':'no');$('ans').textContent=ok?'You know yourself well.':`It was ${right}.`;spent=Math.max(0,STEP-3500);answered=1;flow()});
+const toggle=()=>{if(S[at].last&&spent>=STEP)return show(0);paused=!paused;icon()};
+$('hold').onclick=toggle;$('pv').onclick=()=>show(at-1);$('nx').onclick=()=>show(at+1);
+/* Tap a side to move, press and hold to pause, as in any phone story. */
+for(const [id,d] of [['zl',-1],['zr',1]]){let t=0;const z=$(id);z.onpointerdown=()=>{t=performance.now();held=true};z.onpointerup=z.onpointercancel=z.onpointerleave=()=>{held=false};z.onclick=()=>{if(performance.now()-t<350)show(at+d)};z.oncontextmenu=e=>e.preventDefault()}
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')show(at+1);else if(e.key=='ArrowLeft')show(at-1);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();toggle()}});
+/* Rippling contour lines, drawn in contribution squares. Plain 2D drawing, so it also works
+   without graphics acceleration, and only the squares that changed are painted again. */
+const cv=$('gl'),pen=cv.getContext('2d'),COLS=26,mix=(a,b,v)=>{const x=Math.max(0,Math.min(1,(v-a)/(b-a)));return x*x*(3-2*x)};
+let last=[],lastS=null;
+const draw=now=>{
+ const k=Math.min(2,devicePixelRatio||1),w=Math.round(stage.clientWidth*k),h=Math.round(stage.clientHeight*k),x=S[at],t=calm.matches?2:now/1000;
+ if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h;lastS=null}
+ if(lastS!=x){lastS=x;last=[];pen.fillStyle=x.c[0];pen.fillRect(0,0,w,h)}
+ const n=w/COLS,H=h/w,lo=x.now[0]<=0?-.2:x.now[0],hi=x.now[1]==1?1.3:x.now[1],rows=Math.ceil(h/n);
+ for(let r=0;r<rows;r++){const qy=(r+.5)/COLS,y=qy/H,edge=mix(lo-.12,lo+.02,y)*(1-mix(hi-.14,hi+.04,y));
+  for(let c=0;c<COLS;c++){const id=r*COLS+c;let l=0;
+   if(edge>.2){let a=(c+.5)/COLS-x.at[0],b=qy-x.at[1]*H;
+    [a,b]=[a+.16*Math.sin(b*4.1+t*.5),b+.16*Math.cos(a*3.7-t*.4)];[a,b]=[a+.07*Math.sin(b*9+t*.7),b+.07*Math.sin(a*9+t*.7)];
+    l=Math.floor((.5+.5*Math.sin(Math.hypot(a,b*.72)*15-t*1.3))*edge*4.99)}
+   if(l==(last[id]||0))continue;last[id]=l;
+   const X=c*n,Y=h-(r+1)*n;pen.fillStyle=x.c[0];pen.fillRect(X-.5,Y-.5,n+1,n+1);
+   if(l){pen.fillStyle=x.c[l];pen.beginPath();pen.roundRect?pen.roundRect(X+n*.08,Y+n*.08,n*.84,n*.84,n*.13):pen.rect(X+n*.08,Y+n*.08,n*.84,n*.84);pen.fill()}}}
+};
+const tick=now=>{const dt=Math.min(1000,now-then);then=now;if(!paused&&!held&&spent<STEP&&!(S[at].quiz&&!answered)){spent+=dt;if(spent>=STEP){if(at<S.length-1)show(at+1);else icon()}}bars[at].style.setProperty('--p',Math.min(1,spent/STEP));draw(now);requestAnimationFrame(tick)};
+addEventListener('resize',fit);show(0);document.fonts.ready.then(fit);requestAnimationFrame(tick);
+}
+</script></body></html>
